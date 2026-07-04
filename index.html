@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>뀨 투자 심리 방어</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#13233D; --paper:#F6F5F0; --card:#FFFFFF;
+    --cobalt:#2B59A8; --fear:#B98A2E; --greed:#B04A34;
+    --ok:#3E7A5E; --line:#DAD7CC; --dim:#6B7280;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:'Apple SD Gothic Neo','Pretendard','Malgun Gothic',sans-serif;
+    font-size:15px; line-height:1.55; max-width:560px; margin:0 auto;
+    padding:0 16px 80px;
+  }
+  .serif{font-family:'Gowun Batang',serif}
+  header{padding:26px 2px 14px; border-bottom:2px solid var(--ink)}
+  header h1{font-family:'Gowun Batang',serif; font-size:21px; font-weight:700; letter-spacing:-.02em}
+  header p{color:var(--dim); font-size:12.5px; margin-top:4px}
+  .banner{
+    margin:14px 0 0; padding:10px 12px; border:1px solid var(--fear);
+    background:#FBF6E9; color:#6E5316; font-size:13px; border-radius:6px;
+  }
+  nav{display:flex; gap:4px; margin:18px 0 14px}
+  nav button{
+    flex:1; padding:9px 0; background:none; border:1px solid var(--line);
+    border-radius:6px; font-size:14px; color:var(--dim); cursor:pointer;
+  }
+  nav button.on{border-color:var(--ink); color:var(--ink); font-weight:700; background:var(--card)}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px; margin-bottom:10px}
+  .quiet{color:var(--dim); font-size:13px}
+  .silence{
+    text-align:center; padding:46px 10px; color:var(--dim);
+  }
+  .silence .serif{font-size:18px; color:var(--ink); margin-bottom:6px}
+  .sig{border-left:4px solid var(--fear); cursor:pointer}
+  .sig.GREED{border-left-color:var(--greed)}
+  .sig .tag{font-size:11.5px; font-weight:700; letter-spacing:.04em}
+  .sig.FEAR .tag{color:var(--fear)} .sig.GREED .tag{color:var(--greed)}
+  .sig .tk{font-size:16.5px; font-weight:700; margin:2px 0}
+  .ref{display:inline-block; font-size:11px; border:1px solid var(--dim); color:var(--dim);
+       border-radius:4px; padding:0 5px; margin-left:6px}
+  .etf-badge{display:inline-block; font-size:11.5px; background:#EEF2F9; color:var(--cobalt);
+       border-radius:4px; padding:1px 7px; margin-left:6px}
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th{text-align:left; color:var(--dim); font-weight:400; padding:4px 6px; border-bottom:1px solid var(--line)}
+  td{padding:6px; border-bottom:1px solid #EFEDE6}
+  .num{text-align:right; font-variant-numeric:tabular-nums}
+  .up{color:var(--greed)} .down{color:var(--cobalt)}
+  /* 판정 플로우 */
+  .step{display:none}
+  .step.on{display:block}
+  .qnum{font-size:12px; color:var(--dim); letter-spacing:.06em}
+  .qtitle{font-family:'Gowun Batang',serif; font-size:17.5px; font-weight:700; margin:4px 0 12px}
+  .opt{display:block; width:100%; text-align:left; padding:12px; margin-bottom:8px;
+       background:var(--card); border:1px solid var(--line); border-radius:8px;
+       font-size:14.5px; cursor:pointer; color:var(--ink)}
+  .opt:active{border-color:var(--cobalt)}
+  label.chk{display:flex; gap:9px; align-items:flex-start; padding:10px 12px; margin-bottom:7px;
+       background:var(--card); border:1px solid var(--line); border-radius:8px; font-size:14px}
+  label.chk input{margin-top:3px; accent-color:var(--cobalt)}
+  .btn{display:block; width:100%; padding:13px; margin-top:12px; border:none; border-radius:8px;
+       background:var(--ink); color:#fff; font-size:15px; font-weight:700; cursor:pointer}
+  .btn.ghost{background:none; border:1px solid var(--line); color:var(--dim); font-weight:400}
+  .pos{padding:9px 12px; border-radius:6px; font-size:13.5px; margin-bottom:12px; background:#EEF2F9}
+  /* 판정 도장 (signature element) */
+  .seal-wrap{text-align:center; padding:30px 0 10px}
+  .seal{
+    display:inline-block; font-family:'Gowun Batang',serif; font-weight:700;
+    font-size:24px; letter-spacing:.14em; padding:20px 26px;
+    border:3px solid var(--ink); color:var(--ink); transform:rotate(-2.5deg);
+    border-radius:4px;
+  }
+  .seal.hold{border-color:var(--dim); color:var(--dim)}
+  .seal.watch{border-color:var(--fear); color:#8A6716}
+  .seal.stop{border-color:var(--greed); color:var(--greed)}
+  .seal.review{border-color:var(--greed); color:var(--greed); border-style:double; border-width:5px}
+  .seal.keep{border-color:var(--ok); color:var(--ok)}
+  .seal-note{margin-top:16px; font-size:13.5px; color:var(--dim)}
+  textarea{width:100%; border:1px solid var(--line); border-radius:8px; padding:10px;
+       font-family:inherit; font-size:14px; min-height:64px; margin-top:10px}
+  .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px}
+  .stat b{font-size:20px; font-variant-numeric:tabular-nums}
+  footer{margin-top:34px; padding-top:12px; border-top:1px solid var(--line);
+       font-size:12px; color:var(--dim); text-align:center}
+  @media (prefers-reduced-motion: no-preference){
+    .seal{animation:stamp .35s ease-out}
+    @keyframes stamp{from{transform:rotate(-2.5deg) scale(1.4); opacity:0}
+                     to{transform:rotate(-2.5deg) scale(1); opacity:1}}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>뀨 투자 심리 방어</h1>
+  <p>좋은 기업을 흔들릴 때 팔지 않고, 과열될 때 따라붙지 않는다</p>
+  <div id="observeBanner" class="banner" style="display:none"></div>
+</header>
+
+<nav>
+  <button id="tab-today" class="on" onclick="showTab('today')">오늘</button>
+  <button id="tab-judge" onclick="showTab('judge')">판정</button>
+  <button id="tab-log"   onclick="showTab('log')">기록·통계</button>
+</nav>
+
+<main>
+  <!-- ── 오늘 탭 ── -->
+  <section id="view-today">
+    <div id="todaySignals"></div>
+    <div id="etfArea"></div>
+    <div class="card">
+      <div class="quiet" style="margin-bottom:6px">보유 종목 현황</div>
+      <table id="todayTable"><thead>
+        <tr><th>종목</th><th class="num">등락</th><th class="num">거래량비</th><th class="num">백분위</th></tr>
+      </thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- ── 판정 탭 (3+1 질문 플로우) ── -->
+  <section id="view-judge" style="display:none">
+    <div id="judgeIntro"></div>
+
+    <div class="step" id="stepQ0">
+      <div class="qnum">Q0 · 선행 확인</div>
+      <div class="qtitle">임박한 실적 발표나 주요 이벤트(FOMC·CPI) 대기 상태인가?</div>
+      <p class="quiet" style="margin-bottom:10px">발표 직전의 거래량 급감·약세는 시장 전체의 관망이지, 흔들기가 아닐 수 있습니다.</p>
+      <button class="opt" onclick="answerQ0('Y')">예 — 이벤트 대기 중</button>
+      <button class="opt" onclick="answerQ0('N')">아니오 — 특별한 이벤트 없음</button>
+    </div>
+
+    <div class="step" id="stepQ1">
+      <div class="qnum">Q1 · 병목 논리 (전부 확인해야 통과)</div>
+      <div class="qtitle">투자 논리가 그대로인가?</div>
+      <label class="chk"><input type="checkbox" class="q1"> 실적 가이던스 하향 <b>없음</b></label>
+      <label class="chk"><input type="checkbox" class="q1"> 핵심 고객 이탈 <b>없음</b></label>
+      <label class="chk"><input type="checkbox" class="q1"> 기술 경쟁력 상실 징후 <b>없음</b></label>
+      <label class="chk"><input type="checkbox" class="q1"> 산업 구조 변화(대체재 등장) <b>없음</b></label>
+      <label class="chk"><input type="checkbox" class="q1"> 신규 규제 리스크 <b>없음</b></label>
+      <button class="btn" onclick="answerQ1()">다음</button>
+    </div>
+
+    <div class="step" id="stepQ2">
+      <div class="qnum">Q2 · 하락/급등의 본질</div>
+      <div class="qtitle">가격만 흔들린 것인가, 투자 논리가 깨진 것인가?</div>
+      <button class="opt" onclick="answerQ2('가격흔들림')">가격만 흔들림 — 식별되는 악재 없음, 수급의 문제</button>
+      <button class="opt" onclick="answerQ2('논리훼손')">논리 훼손 — 실적·수주·규제 등 실체 있는 악재</button>
+    </div>
+
+    <div class="step" id="stepQ3">
+      <div class="qnum">Q3 · 내 감정 상태</div>
+      <div class="qtitle">지금 나는 무엇에 노출되어 있는가?</div>
+      <div id="posInfo" class="pos" style="display:none"></div>
+      <button class="opt" onclick="answerQ3('공포')">공포 — 무서워서 팔고 싶다</button>
+      <button class="opt" onclick="answerQ3('지루함')">지루함 — 지겨워서 갈아타고 싶다</button>
+      <button class="opt" onclick="answerQ3('탐욕')">탐욕 — 남들처럼 벌 것 같아 더 사고 싶다</button>
+      <button class="opt" onclick="answerQ3('중립')">중립 — 특별한 감정 없음</button>
+    </div>
+
+    <div class="step" id="stepVerdict">
+      <div class="seal-wrap">
+        <div id="sealBox" class="seal"></div>
+        <div id="sealNote" class="seal-note"></div>
+      </div>
+      <textarea id="memo" placeholder="메모 (선택) — 지금의 판단 근거를 한 줄로"></textarea>
+      <button class="btn" onclick="saveJudgment()">판정 기록하기</button>
+      <button class="btn ghost" onclick="resetFlow()">처음부터 다시</button>
+    </div>
+  </section>
+
+  <!-- ── 기록·통계 탭 ── -->
+  <section id="view-log" style="display:none">
+    <div class="stat-grid" id="statGrid"></div>
+    <div class="card" style="margin-top:10px">
+      <div class="quiet" style="margin-bottom:6px">신호 이력 (최근 30)</div>
+      <table id="sigTable"><thead>
+        <tr><th>날짜</th><th>종목</th><th>유형</th><th class="num">3개월</th></tr>
+      </thead><tbody></tbody></table>
+    </div>
+    <div class="card">
+      <div class="quiet" style="margin-bottom:6px">판정 이력 (최근 30)</div>
+      <table id="judgeTable"><thead>
+        <tr><th>일시</th><th>종목</th><th>감정</th><th>판정</th></tr>
+      </thead><tbody></tbody></table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  이 도구는 매수·매도를 지시하지 않습니다.<br>
+  "감정 때문에 잘못 행동할 가능성이 높은 순간"을 점검할 뿐입니다.
+</footer>
+
+<script>
+/* ★ 배포 후 이 한 줄만 수정: STEP04에서 복사한 웹 앱 URL 붙여넣기 */
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwvvlbgHPdliO7RsxZWFCORcBpUrenB2gpK2gdw255JgndS8u4mbhjFWGHruy9SOU_t/exec';
+
+let DATA = null;
+let flow = { ticker:null, name:null, signalDate:null, signalType:null,
+             q0:null, q1:null, q2:null, q3emotion:null, q3position:'미입력', verdict:null };
+
+init();
+async function init(){
+  try{
+    const res = await fetch(GAS_URL + '?action=data');
+    DATA = await res.json();
+    render();
+  }catch(e){
+    document.getElementById('todaySignals').innerHTML =
+      '<div class="card"><b>데이터를 불러오지 못했습니다.</b><br>' +
+      '<span class="quiet">GAS_URL 설정을 확인하거나, 잠시 후 새로고침하세요.</span></div>';
+  }
+}
+
+function render(){
+  // 관찰 전용 배너
+  if (DATA.observeUntil && DATA.today <= DATA.observeUntil){
+    const b = document.getElementById('observeBanner');
+    b.style.display = 'block';
+    b.textContent = '관찰 전용 기간 (' + DATA.observeUntil + '까지) — 신호와 판정은 기록만 하고, 실제 매매 행동은 바꾸지 않습니다.';
+  }
+  renderToday(); renderEtf(); renderTable(); renderLog(); renderJudgeIntro();
+}
+
+const short = t => t.split(':').pop();
+const nameOf = t => { const w = DATA.watchlist.find(x=>x.ticker===t); return w? w.name : t; };
+
+function renderToday(){
+  const box = document.getElementById('todaySignals');
+  const sigs = DATA.signals.filter(s => s.date === DATA.today);
+  if (!sigs.length){
+    box.innerHTML = '<div class="silence"><div class="serif">오늘 신호 없음 — 시스템 침묵 중</div>' +
+      '이메일이 오지 않은 날이 정상 상태입니다.<br>적립을 계속하세요.</div>';
+    return;
+  }
+  box.innerHTML = sigs.map(s =>
+    '<div class="card sig ' + s.type + '" onclick="startFlow(\''+s.ticker+'\',\''+s.date+'\',\''+s.type+'\')">' +
+    '<span class="tag">' + (s.type==='FEAR' ? '🟡 공포 신호 · 저거래량 하락' : '🟠 과열 신호 · 거래량 폭증') + '</span>' +
+    (s.grade==='REFERENCE' ? '<span class="ref">참고 등급</span>' : '') +
+    '<div class="tk">' + nameOf(s.ticker) + ' <span class="quiet">' + short(s.ticker) + '</span></div>' +
+    '<div class="quiet">거래량 20일평균 대비 ' + s.volRatio + '% · 백분위 ' + (s.pctile ?? 'N/A') +
+    (s.macroNote ? ' · ' + s.macroNote : '') + '</div>' +
+    '<div style="margin-top:8px; font-size:13.5px; color:var(--cobalt)">탭하여 판정 시작 →</div></div>'
+  ).join('');
+}
+
+function renderEtf(){
+  const rows = (DATA.todayData||[]).filter(d => {
+    const w = DATA.watchlist.find(x=>x.ticker===d.ticker);
+    return w && w.type === 'ETF' && d.close && d.h52;
+  });
+  const el = document.getElementById('etfArea');
+  if (!rows.length){ el.innerHTML=''; return; }
+  el.innerHTML = '<div class="card"><div class="quiet" style="margin-bottom:6px">ETF 참고 (거래량 판정 제외)</div>' +
+    rows.map(d => {
+      const dd = ((d.close - d.h52)/d.h52*100);
+      const gap = d.ma20 ? ((d.close - d.ma20)/d.ma20*100) : null;
+      const over = dd <= DATA.etfDrawdownPct;
+      return '<div style="padding:5px 0">' + nameOf(d.ticker) +
+        (over ? '<span class="etf-badge">과매도 참고 구간</span>' : '') +
+        '<div class="quiet">52주 고점 대비 ' + dd.toFixed(1) + '%' +
+        (gap!=null ? ' · 20일선 이격 ' + gap.toFixed(1) + '%' : '') + '</div></div>';
+    }).join('') + '</div>';
+}
+
+function renderTable(){
+  const tb = document.querySelector('#todayTable tbody');
+  const rows = (DATA.todayData||[]).filter(d => !d.ticker.startsWith('^'))
+    .filter(d => { const w=DATA.watchlist.find(x=>x.ticker===d.ticker); return w && w.type==='STOCK'; });
+  tb.innerHTML = rows.map(d =>
+    '<tr><td>' + short(d.ticker) + '</td>' +
+    '<td class="num ' + (d.chg>0?'up':d.chg<0?'down':'') + '">' + (d.chg!=null? d.chg.toFixed(1)+'%':'—') + '</td>' +
+    '<td class="num">' + (d.volRatio!=null? d.volRatio+'%':'—') + '</td>' +
+    '<td class="num">' + (d.pctile!=null? d.pctile:'—') + '</td></tr>'
+  ).join('') || '<tr><td colspan="4" class="quiet">오늘 데이터가 아직 없습니다 (수집은 매일 아침 7시대)</td></tr>';
+}
+
+function renderJudgeIntro(){
+  const el = document.getElementById('judgeIntro');
+  const sigs = DATA.signals.filter(s => s.date === DATA.today);
+  if (flow.ticker) { el.innerHTML=''; return; }
+  el.innerHTML = sigs.length
+    ? '<div class="card"><b>오늘 신호가 있습니다.</b><br><span class="quiet">"오늘" 탭에서 신호를 탭하면 판정이 시작됩니다.</span></div>'
+    : '<div class="card">오늘은 신호가 없습니다.<br><span class="quiet">신호 없는 날의 판정은 기록되지 않습니다 — 판단 횟수를 줄이는 것이 이 도구의 목적입니다.</span></div>';
+}
+
+/* ── 판정 플로우 ── */
+function startFlow(ticker, date, type){
+  flow = { ticker, name:nameOf(ticker), signalDate:date, signalType:type,
+           q0:null, q1:null, q2:null, q3emotion:null, q3position:'미입력', verdict:null };
+  showTab('judge');
+  document.getElementById('judgeIntro').innerHTML =
+    '<div class="card"><b>' + flow.name + '</b> <span class="quiet">' + short(ticker) +
+    ' · ' + (type==='FEAR'?'공포 신호':'과열 신호') + ' (' + date + ')</span></div>';
+  showStep('stepQ0');
+}
+function showStep(id){
+  ['stepQ0','stepQ1','stepQ2','stepQ3','stepVerdict'].forEach(s =>
+    document.getElementById(s).classList.toggle('on', s===id));
+  window.scrollTo(0,0);
+}
+function answerQ0(v){
+  flow.q0 = v;
+  if (v==='Y'){ setVerdict('판정보류'); return; }
+  showStep('stepQ1');
+}
+function answerQ1(){
+  const checks = document.querySelectorAll('.q1:checked').length;
+  flow.q1 = checks + '/5';
+  if (checks < 5){ setVerdict('헌장재검토'); return; }
+  showStep('stepQ2');
+}
+function answerQ2(v){
+  flow.q2 = v;
+  if (v==='논리훼손'){ setVerdict('헌장재검토'); return; }
+  showStep('stepQ3');
+}
+function answerQ3(v){
+  flow.q3emotion = v;
+  // 포지션(수익률) 자동 표시 — 평단가 입력된 종목만
+  const w = DATA.watchlist.find(x=>x.ticker===flow.ticker);
+  const d = (DATA.todayData||[]).find(x=>x.ticker===flow.ticker);
+  if (w && w.avgPrice && d && d.close){
+    const pnl = (d.close/w.avgPrice - 1) * 100;
+    flow.q3position = pnl >= 0 ? '수익권' : '손실권';
+  }
+  const verdict = flow.signalType==='FEAR' ? '관찰강화' : '신규매수중지';
+  setVerdict(verdict);
+}
+function setVerdict(v){
+  flow.verdict = v;
+  const box = document.getElementById('sealBox');
+  const note = document.getElementById('sealNote');
+  const map = {
+    '판정보류':   ['hold','판 정 보 류','이벤트 통과 후 재점검하세요. 지금의 약세는 시장의 관망일 수 있습니다.'],
+    '헌장재검토': ['review','헌 장 재 검 토','투자 논리 훼손 신호. 가족 투자 헌장 개정 절차(기록 + 1주 숙려)를 시작하세요. 즉시 매도는 금지.'],
+    '관찰강화':   ['watch','관 찰 강 화','즉시 매수 금지. 3영업일 추가 확인 후에만 분할매수를 검토할 수 있습니다.'],
+    '신규매수중지':['stop','신규매수 중지','추격 금지 구간. 기존 적립분은 유지하되 이 종목의 신규·추가 매수를 멈추세요.'],
+    '적립지속':   ['keep','적 립 지 속','기존 계획 그대로. 아무것도 바꾸지 마세요.']
+  };
+  const m = map[v];
+  box.className = 'seal ' + m[0];
+  box.textContent = m[1];
+  let extra = '';
+  if (flow.q3position === '수익권') extra = ' 현재 수익권 — 심리 완충재가 있는 상태입니다.';
+  if (flow.q3position === '손실권') extra = ' 현재 손실권 — 뇌동매매 충동이 커지는 구간임을 인지하세요.';
+  note.textContent = m[2] + extra;
+  showStep('stepVerdict');
+}
+function resetFlow(){
+  document.querySelectorAll('.q1').forEach(c=>c.checked=false);
+  document.getElementById('memo').value='';
+  flow.ticker = null;
+  renderJudgeIntro();
+  ['stepQ0','stepQ1','stepQ2','stepQ3','stepVerdict'].forEach(s =>
+    document.getElementById(s).classList.remove('on'));
+  showTab('today');
+}
+async function saveJudgment(){
+  const payload = {
+    ticker: flow.ticker, signalDate: flow.signalDate,
+    q0: flow.q0, q1: flow.q1, q2: flow.q2,
+    q3emotion: flow.q3emotion, q3position: flow.q3position,
+    verdict: flow.verdict, memo: document.getElementById('memo').value
+  };
+  try{
+    await fetch(GAS_URL, { method:'POST',
+      headers:{'Content-Type':'text/plain'}, body: JSON.stringify(payload) });
+    alert('판정이 기록되었습니다: ' + flow.verdict);
+    location.reload();
+  }catch(e){
+    alert('저장 실패 — 네트워크 확인 후 다시 시도하세요.');
+  }
+}
+
+/* ── 기록·통계 ── */
+function renderLog(){
+  const g = document.getElementById('statGrid');
+  const st = DATA.stats || {};
+  const cell = (label, s) => '<div class="stat"><div class="quiet">'+label+'</div>' +
+    '<b>' + (s && s.count ? s.count : 0) + '건</b>' +
+    '<div class="quiet">승률 ' + (s && s.hitRate!=null ? s.hitRate+'%' : '집계 전') +
+    ' · 평균3M ' + (s && s.avgRet3m!=null ? s.avgRet3m+'%' : '—') + '</div></div>';
+  g.innerHTML = cell('🟡 공포 신호', st.fear) + cell('🟠 과열 신호', st.greed);
+
+  document.querySelector('#sigTable tbody').innerHTML = (DATA.signals||[]).map(s =>
+    '<tr><td>'+s.date+'</td><td>'+short(s.ticker)+'</td>' +
+    '<td>'+(s.type==='FEAR'?'공포':'과열')+(s.grade==='REFERENCE'?' <span class="quiet">(참고)</span>':'')+'</td>' +
+    '<td class="num">'+(s.hit3m ? (s.hit3m==='HIT'?'✔ 적중':'✘ 빗나감') : '대기')+'</td></tr>'
+  ).join('') || '<tr><td colspan="4" class="quiet">아직 신호 이력이 없습니다</td></tr>';
+
+  document.querySelector('#judgeTable tbody').innerHTML = (DATA.judgments||[]).map(j =>
+    '<tr><td>'+String(j.judgedAt).slice(0,10)+'</td><td>'+short(j.ticker)+'</td>' +
+    '<td>'+(j.emotion||'—')+'</td><td>'+(j.verdict||'—')+'</td></tr>'
+  ).join('') || '<tr><td colspan="4" class="quiet">아직 판정 이력이 없습니다</td></tr>';
+}
+
+function showTab(t){
+  ['today','judge','log'].forEach(x=>{
+    document.getElementById('view-'+x).style.display = (x===t)?'block':'none';
+    document.getElementById('tab-'+x).classList.toggle('on', x===t);
+  });
+}
+</script>
+</body>
+</html>
